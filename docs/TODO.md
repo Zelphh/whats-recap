@@ -28,7 +28,7 @@ compila o app e passa em `cargo test --workspace`.
 - [ ] Corrigir a extrapolação do modo rápido no `bench.rs` (usa a saída de um chunk inteiro por
       janela; a latência real de D+E dá ~50 min no Qwen 4B, ~65 no 9B, ~105 no Gemma)
 - [ ] Ampliar os datasets de B (40) e F (18): diferenças de poucos pontos ainda são ruído
-- [ ] Levar a tabela e a recomendação para o README do app
+- [x] Levar a tabela e a recomendação para o README do app (seção "Modelos de linguagem")
 
 ### Achados que mudam o app
 
@@ -138,8 +138,9 @@ compila o app e passa em `cargo test --workspace`.
     - [x] O 4B ignorava "no ano passado" em `response_time`: se o modelo devolve sem datas e a
           pergunta tem um único período relativo que o código calcula (este ano, ano passado,
           este mês, mês passado, últimos 12 meses), as datas entram (`llm::relative_range`)
-    - [ ] Medir B de novo no evals com o prompt alterado (tagarela, Natal) e checar as três
-          perguntas com o 9B e o 4B
+    - [x] B medido de novo no evals com o prompt atual (2026-12-03): 9B 0,918 de acerto exato
+          (igual a 12/11; erra t04, t10, t26 e t28, todos de autor ou granularidade), 4B 0,755
+          (erra mais o autor). Sem regressão
 - [x] "eu"/"eu disse" na pergunta apontar para o autor "Você" (export do iOS/Android do próprio
       dono), sem confundir com o "eu" da palavra procurada ("eu te amo")
 
@@ -222,8 +223,16 @@ compila o app e passa em `cargo test --workspace`.
       RAG: busca com as duas perguntas, contexto com as mensagens em volta das citações
       anteriores (mais para depois em "e depois?", mais para antes em "por quê?") e o LLM
       recebe a pergunta e a resposta anteriores. A interface diz "entendida como continuação"
-- [ ] Continuações de contagens ("quantas vezes ele falou amor?" → "e ela?") ainda não são
-      entendidas
+- [x] Continuações de contagens: o frontend manda também a ferramenta da resposta anterior, e
+      "e ela?", "e a Ana?", "e a gente?", "e em 2025?", "e “saudade”?" e "e quantas vezes ela
+      falou isso?" repetem a ferramenta com o que mudou (`intent::continue_call`, regras fixas).
+      "ela" depois de uma pergunta sobre uma pessoa é a outra, mesmo sem saber quem pergunta. O
+      que as regras não entendem ("e no ano passado?") vai para o LLM com a pergunta anterior
+- [x] Continuações de contagem pelo LLM testadas no 9B (example `conteudo`, conversa sintética
+      de 2023–2025): "e no ano passado?", "e nos últimos 6 meses?" e "e no mês passado?" depois
+      de uma contagem mantêm a ferramenta, o autor e a palavra e trocam só o período; "e ela?" e
+      "e em 2024?" em seguida pelas regras. ~2 s por continuação no LLM
+- [ ] Levar as continuações de contagem para o evals (itens de B com "Pergunta anterior: …")
 - [x] Continuações e filtro de datas com os modelos de verdade (2026-11-25, `--example conteudo`,
       que agora manda a resposta anterior como o app): "e onde fica?" (rua Augusta), "e o que
       tinha quebrado?" (embreagem), "e depois?" (parcelou em 3x), "por quê?" (a Pipoca, ele, a
@@ -234,7 +243,8 @@ compila o app e passa em `cargo test --workspace`.
 - [ ] O modelo responde `found: false` quando a resposta é indireta ou um "não": "o que o
       veterinário falou da Pipoca?" (diz a otite, mas sem citação) e "a Ana chegou a se mudar pra
       SP?" (diz que ela decidiu não ir, sem citação). Ajustar o prompt do RAG e medir F no evals
-- [ ] "e quantas vezes ela falou isso?" conta a palavra "isso" (regra fixa)
+- [x] "isso", "aquilo", "essa palavra" sem aspas não são a palavra procurada: retomam a da
+      pergunta anterior (entre aspas, valem ao pé da letra)
 
 ## Fora do LLM
 
@@ -242,8 +252,10 @@ compila o app e passa em `cargo test --workspace`.
       faziam a tela inicial e o chat discordarem do dashboard); migração v3 corrige bancos antigos
 - [ ] Validar o parser com exports reais (Android e iOS, com e sem mídia), anonimizados com
       `cargo run -p synth --bin anonymize`; nada sai da máquina nem vai para o git
-- [ ] README: pré-requisitos e caminhos do Windows (WebView2, `%APPDATA%\dev.whatsrecap.app`)
-- [ ] Atualizar `CONTEXTO-WHATSRECAP.md` do evals (máquina alvo tem 32 GB de RAM e roda Windows)
+- [x] README centrado na estrutura do projeto (crates, pipeline, banco, chat, modelos);
+      pré-requisitos, modelo de linguagem e caminhos dos arquivos em `docs/REQUISITOS.md`
+- [ ] `docs/REQUISITOS.md`: medir o uso de RAM do app com o 9B na GPU e com o 4B na CPU
+- [x] `CONTEXTO-WHATSRECAP.md` do evals atualizado (Windows 11, 32 GB, estado das fases, caminhos)
 - [ ] Testar `pnpm tauri build` e o instalador no Windows
-- [ ] Descartar a alteração só de fim de linha em `src-tauri/Cargo.toml` (ou configurar
-      `.gitattributes` para evitar CRLF/LF)
+- [x] `.gitattributes` com `eol=lf`: sem diffs só de fim de linha no Windows (o repositório já
+      estava todo em LF; as cópias de trabalho viram LF no próximo checkout de cada arquivo)

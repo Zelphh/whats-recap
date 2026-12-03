@@ -283,7 +283,110 @@ pub fn target_word(original: &str, q: &str) -> Option<String> {
         w = next;
     }
     let n = WORD_RE.find_iter(&w).count();
-    (1..=3).contains(&n).then_some(w)
+    ((1..=3).contains(&n) && !ANAPHORA.contains(&w.as_str())).then_some(w)
+}
+
+/// Palavras que, sem aspas, retomam o que já foi dito ("quantas vezes ela falou isso?"): não são a
+/// palavra procurada. Entre aspas, valem ao pé da letra.
+const ANAPHORA: &[&str] = &[
+    "isso",
+    "isto",
+    "aquilo",
+    "essa palavra",
+    "esta palavra",
+    "essa expressao",
+    "esse termo",
+    "a mesma coisa",
+    "o mesmo",
+    "a mesma palavra",
+];
+
+/// "a gente", "nós dois", "no total": a pergunta é sobre as duas pessoas.
+static BOTH_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\b(a gente|nos dois|os dois|as duas|no total|juntos)\b").unwrap());
+
+/// Continuação de uma contagem ("e ela?", "e em 2023?", "e 'saudade'?", "e quantas vezes ela falou
+/// isso?"): a ferramenta anterior com o que a pergunta nova muda (autor, período, palavra ou faixa
+/// de horas). `None` se ela não muda nada que as regras entendam (fica para o LLM).
+pub fn continue_call(previous: &ToolCall, question: &str, authors: &[String], me: Option<&str>) -> Option<ToolCall> {
+    let q = fold(question);
+    if RELATIVE_RE.is_match(&q) {
+        return None;
+    }
+    let word = target_word(question, &q);
+    let (from, to) = date_range(&q);
+    let hours = hour_range(&q);
+    let previous_author = match previous {
+        ToolCall::CountWord { author, .. }
+        | ToolCall::MessagesByHour { author, .. }
+        | ToolCall::MessagesByPeriod { author, .. }
+        | ToolCall::FirstOccurrence { author, .. }
+        | ToolCall::ResponseTime { author, .. } => author.as_ref(),
+        ToolCall::ListMessages(f) => f.author.as_ref(),
+    };
+    let words: Vec<&str> = WORD_RE.find_iter(&q).map(|m| m.as_str()).collect();
+    // `Some(None)`: as duas pessoas.
+    let author: Option<Option<String>> = mentioned_author(&q, authors, me, word.as_deref())
+        .map(Some)
+        .or_else(|| {
+            // "e ela?" depois de uma pergunta sobre uma pessoa: a outra.
+            let other = previous_author.and_then(|p| authors.iter().find(|a| *a != p))?;
+            words
+                .iter()
+                .any(|w| THIRD_PERSON.contains(w))
+                .then(|| Some(other.clone()))
+        })
+        .or_else(|| BOTH_RE.is_match(&q).then_some(None));
+    let mut call = previous.clone();
+    let mut changed = false;
+    let mut set_author = |a: &mut Option<String>| {
+        if let Some(new) = &author {
+            *a = new.clone();
+            changed = true;
+        }
+    };
+    match &mut call {
+        ToolCall::CountWord { author, .. }
+        | ToolCall::MessagesByHour { author, .. }
+        | ToolCall::MessagesByPeriod { author, .. }
+        | ToolCall::FirstOccurrence { author, .. }
+        | ToolCall::ResponseTime { author, .. } => set_author(author),
+        ToolCall::ListMessages(f) => set_author(&mut f.author),
+    }
+    if from.is_some() {
+        match &mut call {
+            ToolCall::CountWord { from: f, to: t, .. }
+            | ToolCall::MessagesByHour { from: f, to: t, .. }
+            | ToolCall::MessagesByPeriod { from: f, to: t, .. }
+            | ToolCall::ResponseTime { from: f, to: t, .. } => {
+                (*f, *t) = (from, to);
+                changed = true;
+            }
+            ToolCall::ListMessages(lf) => {
+                (lf.from, lf.to) = (from, to);
+                changed = true;
+            }
+            ToolCall::FirstOccurrence { .. } => {}
+        }
+    }
+    if let Some(w) = word {
+        match &mut call {
+            ToolCall::CountWord { word, .. } | ToolCall::FirstOccurrence { word, .. } => {
+                *word = w;
+                changed = true;
+            }
+            ToolCall::ListMessages(f) => {
+                f.word = Some(w);
+                changed = true;
+            }
+            _ => {}
+        }
+    }
+    if let (Some((a, b)), ToolCall::ListMessages(f)) = (hours, &mut call) {
+        (f.hour_from, f.hour_to) = (a, b);
+        changed = true;
+    }
+    changed.then_some(call)
 }
 
 /// Primeiro nome do autor: a primeira parte com letras ou números ("💚 Ana" → "Ana").

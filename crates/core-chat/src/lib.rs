@@ -119,6 +119,9 @@ pub struct PreviousTurn {
     /// Ids das mensagens citadas na resposta.
     #[serde(default)]
     pub citations: Vec<i64>,
+    /// Ferramenta usada na resposta (contagens), para "e ela?" repetir com outro autor.
+    #[serde(default)]
+    pub tool: Option<ToolCall>,
 }
 
 impl ChatAnswer {
@@ -257,6 +260,10 @@ fn calculate(
     })
 }
 
+fn as_followup(a: ChatAnswer) -> ChatAnswer {
+    ChatAnswer { followup: true, ..a }
+}
+
 /// Classifica a pergunta pelo LLM (só quando o roteador por regras não decidiu).
 fn llm_route(llm: &dyn Llm, question: &str) -> Result<Route, String> {
     let out = llm.complete(
@@ -343,9 +350,11 @@ pub fn ask_with(
     ask_after(db, question, None, llm, embedder, today)
 }
 
-/// [`ask_with`] sabendo a pergunta anterior: se ela foi sobre o conteúdo e esta parece continuá-la
-/// ("e depois?", "por quê?", "quando foi isso?"), esta também vai para o RAG, com a anterior junto.
-/// Continuações de contagens ("e ela?") ainda não são entendidas.
+/// [`ask_with`] sabendo a pergunta anterior, para entender continuações. Depois de uma contagem,
+/// "e ela?", "e em 2023?" ou "e quantas vezes ela falou isso?" repetem a ferramenta anterior com o
+/// que mudou (regras fixas; senão, o LLM escolhe a ferramenta vendo a pergunta anterior). Depois de
+/// uma pergunta sobre o conteúdo, "e depois?", "por quê?" e "quando foi isso?" vão para o RAG, com
+/// a anterior junto.
 pub fn ask_after(
     db: &Db,
     question: &str,
@@ -361,10 +370,33 @@ pub fn ask_after(
     {
         return calculate(db, &conv, call, &intent, Interpreter::Heuristic);
     }
-    let previous = previous
-        // As regras fixas já tentaram: "e quantas vezes ela falou isso?" que elas não entendem vira conteúdo.
-        .filter(|p| p.route == Route::Retrieval)
-        .filter(|_| router::is_followup(&router::fold(question)));
+    // As regras fixas já tentaram a pergunta sozinha; daqui em diante, uma continuação usa a anterior.
+    let followup = previous.filter(|_| router::is_followup(&router::fold(question)));
+    if let Some(p) = followup.filter(|p| p.route == Route::Quantitative && p.tool.is_some()) {
+        if let Some(call) = p
+            .tool
+            .as_ref()
+            .and_then(|t| intent::continue_call(t, question, &conv.authors, conv.me.as_deref()))
+        {
+            let intent = intent::intent_for(&call, &format!("{} {question}", p.question));
+            return calculate(db, &conv, call, &intent, Interpreter::Heuristic).map(as_followup);
+        }
+        if let Some(llm) = llm.filter(|_| route != Route::Retrieval) {
+            let with_previous = format!(
+                "Pergunta anterior: {}\nPergunta atual (continuação da anterior): {question}",
+                p.question.trim()
+            );
+            return match llm_tool(llm, db, &conv, &with_previous, today) {
+                Ok(Some(call)) => {
+                    let intent = intent::intent_for(&call, &format!("{} {question}", p.question));
+                    calculate(db, &conv, call, &intent, Interpreter::Llm).map(as_followup)
+                }
+                Ok(None) => Ok(no_tool(&conv.authors)),
+                Err(e) => Ok(not_understood(route, &conv.authors, Some(&e))),
+            };
+        }
+    }
+    let previous = followup.filter(|p| p.route == Route::Retrieval);
     let route = if previous.is_some() { Route::Retrieval } else { route };
     let route = match (route, llm) {
         (Route::Undecided, Some(llm)) => match llm_route(llm, question) {

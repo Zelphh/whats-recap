@@ -100,6 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             route: a.route,
             answer: a.text.clone(),
             citations: a.citations.iter().map(|m| m.id).collect(),
+            tool: a.tool.clone(),
         });
         println!("? {question}{}", if a.followup { "  (continuação)" } else { "" });
         println!(

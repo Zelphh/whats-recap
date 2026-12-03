@@ -517,9 +517,7 @@ fn around_previous(previous: &PreviousTurn, question: &str) -> Option<(i64, i64)
 fn user_message(question: &str, previous: Option<&PreviousTurn>) -> String {
     match previous {
         Some(p) => format!(
-            "Pergunta anterior: {}
-Resposta anterior: {}
-Pergunta atual (continuação da anterior): {}",
+            "Pergunta anterior: {}\nResposta anterior: {}\nPergunta atual (continuação da anterior): {}",
             p.question.trim(),
             p.answer.trim(),
             question.trim()

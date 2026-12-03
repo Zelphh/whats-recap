@@ -196,6 +196,8 @@ export interface PreviousTurn {
   answer: string;
   /** Ids das mensagens citadas. */
   citations: number[];
+  /** Ferramenta usada (contagens), para "e ela?" repetir com outro autor. */
+  tool: ToolCall | null;
 }
 
 /** Modelo de linguagem do chat: ausente (só regras fixas), ainda não carregado, carregando ou pronto. */

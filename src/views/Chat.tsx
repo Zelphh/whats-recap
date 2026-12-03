@@ -197,7 +197,7 @@ function listingLabel(f: ListFilter) {
 }
 
 /** "Como calculei": a ferramenta e os parâmetros, para o usuário conferir a interpretação. */
-function HowCalculated({ tool, by }: { tool: ToolCall; by: ChatAnswer["interpretedBy"] }) {
+function HowCalculated({ tool, by, followup }: { tool: ToolCall; by: ChatAnswer["interpretedBy"]; followup: boolean }) {
   const { word, author, from, to, granularity, hour_from, hour_to } = tool.args;
   const parts = [
     word && `palavra “${word}”`,
@@ -211,6 +211,7 @@ function HowCalculated({ tool, by }: { tool: ToolCall; by: ChatAnswer["interpret
     <div className="how">
       <span className="chip" style={{ fontSize: 12 }}>{TOOL_LABEL[tool.tool] ?? tool.tool}</span>
       {parts.length > 0 && <span>{parts.join(" · ")}</span>}
+      {followup && <span title="A ferramenta da pergunta anterior, com o que esta pergunta mudou.">· continuação da pergunta anterior</span>}
       {by === "llm" && <span title="A pergunta foi interpretada pelo modelo de linguagem; a contagem é exata.">· interpretado pelo modelo</span>}
     </div>
   );
@@ -254,6 +255,7 @@ export function Chat({ id, summary, turns, setTurns, onOpenMessage, onOpenListin
           route: last.answer.route,
           answer: last.answer.text,
           citations: last.answer.citations.map((c) => c.id),
+          tool: last.answer.tool,
         }
       : null;
     setTurns((t) => [...t, { question: text }]);
@@ -334,7 +336,7 @@ export function Chat({ id, summary, turns, setTurns, onOpenMessage, onOpenListin
                       Ver as {fmtInt(listTotal(t.answer))} na conversa →
                     </button>
                   )}
-                  {t.answer.tool && <HowCalculated tool={t.answer.tool} by={t.answer.interpretedBy} />}
+                  {t.answer.tool && <HowCalculated tool={t.answer.tool} by={t.answer.interpretedBy} followup={t.answer.followup} />}
                   {t.answer.route === "retrieval" && t.answer.interpretedBy === "llm" && (
                     <div className="how">
                       <span title="O modelo leu só os trechos da conversa mais parecidos com a pergunta; as citações foram conferidas.">

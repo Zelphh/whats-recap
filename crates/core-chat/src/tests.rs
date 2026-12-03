@@ -786,6 +786,7 @@ fn followups_continue_the_previous_content_question() {
             route: Route::Retrieval,
             answer: "Ela disse que sentia saudade da viagem (#7).".into(),
             citations: vec![7],
+            tool: None,
         };
         let fake = FakeLlm::new(
             "quantitative",
@@ -832,5 +833,93 @@ fn followups_continue_the_previous_content_question() {
         .unwrap();
         assert!(!a.followup);
         assert!(!fake.calls.borrow()[0].1.contains("Pergunta anterior"));
+    });
+}
+
+/// A pergunta anterior como o frontend manda.
+fn previous_of(db: &Db, question: &str) -> PreviousTurn {
+    let a = ask(db, question, None).unwrap();
+    PreviousTurn {
+        question: question.into(),
+        route: a.route,
+        answer: a.text,
+        citations: a.citations.iter().map(|m| m.id).collect(),
+        tool: a.tool,
+    }
+}
+
+#[test]
+fn followups_repeat_the_previous_count() {
+    with_db(|db| {
+        let today = NaiveDate::from_ymd_opt(2025, 3, 1).unwrap();
+        let previous = previous_of(db, "quantas vezes o Bruno falou amor?");
+        let count = |q: &str| {
+            let a = ask_after(db, q, Some(&previous), None, None, today).unwrap();
+            assert!(a.followup, "{q}: {}", a.text);
+            assert_eq!(a.interpreted_by, Some(Interpreter::Heuristic), "{q}");
+            a.tool.unwrap()
+        };
+        let word = |author: Option<&str>, from: Option<NaiveDate>, to: Option<NaiveDate>| ToolCall::CountWord {
+            word: "amor".into(),
+            author: author.map(String::from),
+            from,
+            to,
+        };
+        // "ela" depois de uma pergunta sobre o Bruno: a outra pessoa (sem saber quem pergunta).
+        assert_eq!(count("e ela?"), word(Some("Ana Souza"), None, None));
+        assert_eq!(count("e a Ana?"), word(Some("Ana Souza"), None, None));
+        assert_eq!(count("e a gente?"), word(None, None, None));
+        let (y25, y25_end) = (
+            NaiveDate::from_ymd_opt(2025, 1, 1),
+            NaiveDate::from_ymd_opt(2025, 12, 31),
+        );
+        assert_eq!(count("e em 2025?"), word(Some("Bruno"), y25, y25_end));
+        assert_eq!(
+            count("e “saudade”?"),
+            ToolCall::CountWord {
+                word: "saudade".into(),
+                author: Some("Bruno".into()),
+                from: None,
+                to: None
+            }
+        );
+        // "isso" retoma a palavra anterior.
+        assert_eq!(
+            count("e quantas vezes ela falou isso?"),
+            word(Some("Ana Souza"), None, None)
+        );
+        let a = ask_after(db, "e ela?", Some(&previous), None, None, today).unwrap();
+        assert!(a.text.contains("1"), "{}", a.text);
+
+        // Sem a pergunta anterior, "isso" não é a palavra procurada.
+        let a = ask(db, "quantas vezes ela falou isso?", None).unwrap();
+        assert!(a.tool.is_none(), "{:?}", a.tool);
+        // Entre aspas, vale ao pé da letra.
+        let a = ask(db, "quantas vezes ela falou \"isso\"?", None).unwrap();
+        assert!(matches!(a.tool, Some(ToolCall::CountWord { ref word, .. }) if word == "isso"));
+    });
+}
+
+#[test]
+fn count_followups_the_rules_miss_go_to_the_llm_with_the_previous_question() {
+    with_db(|db| {
+        let today = NaiveDate::from_ymd_opt(2025, 3, 1).unwrap();
+        let previous = previous_of(db, "quantas vezes o Bruno falou amor?");
+        let fake = FakeLlm::new(
+            "quantitative",
+            json!({ "tool": "count_word", "args": { "word": "amor", "author": "Bruno", "from": "2024-01-01", "to": "2024-12-31" } }),
+        );
+        let a = ask_after(db, "e no ano passado?", Some(&previous), Some(&fake), None, today).unwrap();
+        assert!(a.followup);
+        assert_eq!(a.interpreted_by, Some(Interpreter::Llm));
+        let calls = fake.calls.borrow();
+        assert_eq!(calls.len(), 1, "sem passar pelo roteador");
+        assert!(
+            calls[0]
+                .1
+                .starts_with("Pergunta anterior: quantas vezes o Bruno falou amor?\n"),
+            "{}",
+            calls[0].1
+        );
     });
 }

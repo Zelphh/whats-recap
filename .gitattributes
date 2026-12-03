@@ -1,0 +1,17 @@
+# Fim de linha LF no repositório e na cópia de trabalho, em qualquer sistema. Sem isto, o
+# `core.autocrlf=true` do Git para Windows troca por CRLF ao fazer checkout e aparecem diffs só de
+# fim de linha (rustfmt, Prettier e o PowerShell 5.1 aceitam LF).
+* text=auto eol=lf
+
+# Binários: nunca converter nem tentar mostrar diff.
+*.png binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.ogg binary
+*.opus binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.db binary
+*.gguf binary
