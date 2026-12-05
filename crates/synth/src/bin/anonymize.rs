@@ -343,26 +343,26 @@ mod tests {
 
     const ANDROID: &str = "\
 12/01/2023 14:30 - As mensagens e ligações são protegidas com a criptografia de ponta a ponta.
-12/01/2023 14:30 - Ana Souza: Oi Bruno! Siiiim, amanhã às 18h 😍
-12/01/2023 14:31 - Bruno: kkkkkk sim sim
+12/01/2023 14:30 - Julieta Capuleto: Oi Romeu! Siiiim, amanhã às 18h 😍
+12/01/2023 14:31 - Romeu: kkkkkk sim sim
 segunda linha https://maps.google.com/?q=123
-13/01/2023 09:00 - Ana Souza: <Mídia oculta>
-13/01/2023 09:01 - Bruno: Mensagem apagada
-13/01/2023 09:02 - Ana Souza: vou sim <Mensagem editada>
-13/01/2023 09:03 - Bruno: STK-20230113-WA0001.webp (arquivo anexado)
-13/01/2023 09:04 - Ana Souza: Contrato Bruno Silva.pdf • 3 páginas (arquivo anexado)
-13/01/2023 09:05 - Bruno: IMG-20230113-WA0003.jpg (arquivo anexado)
+13/01/2023 09:00 - Julieta Capuleto: <Mídia oculta>
+13/01/2023 09:01 - Romeu: Mensagem apagada
+13/01/2023 09:02 - Julieta Capuleto: vou sim <Mensagem editada>
+13/01/2023 09:03 - Romeu: STK-20230113-WA0001.webp (arquivo anexado)
+13/01/2023 09:04 - Julieta Capuleto: Contrato Romeu Montéquio.pdf • 3 páginas (arquivo anexado)
+13/01/2023 09:05 - Romeu: IMG-20230113-WA0003.jpg (arquivo anexado)
 legenda da foto
-13/01/2023 09:06 - Bruno mudou o número de telefone para +55 11 91234-5678.
+13/01/2023 09:06 - Romeu mudou o número de telefone para +55 11 91234-5678.
 ";
 
     const IOS: &str = "\
-[12/01/2023, 14:30:15] Ana: \u{200E}As mensagens e as ligações são protegidas com a criptografia de ponta a ponta.
-[12/01/2023, 14:30:20] Ana: oi, tudo bem?
-\u{200E}[12/01/2023, 14:31:02] Bruno: \u{200E}<anexado: 00000003-STICKER-2023-01-12-14-31-02.webp>
-\u{200E}[12/01/2023, 14:31:30] Bruno: \u{200E}<anexado: 00000004-Planilha Gastos.xlsx>
-[12/01/2023, 14:32:00] Bruno: \u{200E}imagem ocultada
-[12/01/2023, 14:33:00] Ana: tá bom \u{200E}<Esta mensagem foi editada>
+[12/01/2023, 14:30:15] Julieta: \u{200E}As mensagens e as ligações são protegidas com a criptografia de ponta a ponta.
+[12/01/2023, 14:30:20] Julieta: oi, tudo bem?
+\u{200E}[12/01/2023, 14:31:02] Romeu: \u{200E}<anexado: 00000003-STICKER-2023-01-12-14-31-02.webp>
+\u{200E}[12/01/2023, 14:31:30] Romeu: \u{200E}<anexado: 00000004-Planilha Gastos.xlsx>
+[12/01/2023, 14:32:00] Romeu: \u{200E}imagem ocultada
+[12/01/2023, 14:33:00] Julieta: tá bom \u{200E}<Esta mensagem foi editada>
 ";
 
     fn anonymize(input: &str, name: &str) -> String {
@@ -405,10 +405,10 @@ legenda da foto
     fn android_structure_and_privacy() {
         let anon = check_same_structure(ANDROID, "android");
         for leaked in [
-            "Ana",
-            "Souza",
-            "Bruno",
-            "Silva",
+            "Julieta",
+            "Capuleto",
+            "Romeu",
+            "Montéquio",
             "Contrato",
             "maps.google",
             "91234",

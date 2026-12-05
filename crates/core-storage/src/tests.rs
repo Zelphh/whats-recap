@@ -3,11 +3,11 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 
 const CHAT: &str = "\
-12/01/2023 08:00 - Ana: bom dia
-12/01/2023 08:05 - Bruno: bom dia! vamos viajar pra Floripa?
-12/01/2023 08:06 - Ana: bora
-12/01/2023 20:00 - Bruno: comprei as passagens
-13/01/2023 09:00 - Ana: <Mídia oculta>
+12/01/2023 08:00 - Julieta: bom dia
+12/01/2023 08:05 - Romeu: bom dia! vamos viajar pra Floripa?
+12/01/2023 08:06 - Julieta: bora
+12/01/2023 20:00 - Romeu: comprei as passagens
+13/01/2023 09:00 - Julieta: <Mídia oculta>
 ";
 
 fn tmp(name: &str) -> PathBuf {
@@ -70,7 +70,7 @@ fn import_and_query() {
     let dir = tmp("basic");
     let (mut db, s) = import(&dir, CHAT).unwrap();
     assert_eq!(s.message_count, 5);
-    assert_eq!(s.authors, vec!["Ana", "Bruno"]);
+    assert_eq!(s.authors, vec!["Julieta", "Romeu"]);
     // 08:06 → 20:00 passa de 6h: nova sessão; 20:00 → 09:00 também.
     assert_eq!(s.session_count, 3);
     assert_eq!(db.summary().unwrap().message_count, 5);

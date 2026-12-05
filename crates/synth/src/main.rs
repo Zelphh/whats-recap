@@ -34,7 +34,7 @@ struct Args {
     #[arg(long, default_value = "2023-01-01")]
     start: NaiveDate,
     /// Nomes das duas pessoas, separados por vírgula.
-    #[arg(long, default_value = "Ana,Bruno")]
+    #[arg(long, default_value = "Julieta,Romeu")]
     names: String,
     /// Média de mensagens por dia ativo.
     #[arg(long, default_value_t = 60)]

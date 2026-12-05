@@ -15,7 +15,7 @@ responde mais rápido, palavras e emojis favoritos, horários, figurinhas, áudi
 - **100% local e privado.** Nenhuma mensagem sai do computador. Isso é o principal argumento do
   produto e deve transparecer na interface (tom de confiança, sem nada que pareça "enviar para a nuvem").
 - **Público:** pessoas curiosas sobre as próprias conversas. Não são analistas: os números precisam
-  ser legíveis, com frases em linguagem natural ("Ana responde mais rápido").
+  ser legíveis, com frases em linguagem natural ("Julieta responde mais rápido").
 - **Tom:** leve, afetivo e um pouco divertido (é sobre relações), mas limpo e confiável. Não é um
   painel corporativo. Também é projeto de **portfólio**: screenshots bonitos importam.
 - **Idioma:** toda a interface é em **português do Brasil**, com números no formato pt-BR
@@ -51,7 +51,7 @@ responde mais rápido, palavras e emojis favoritos, horários, figurinhas, áudi
 Hoje há uma **sidebar fixa à esquerda** com:
 
 1. **Importar / histórico** (sempre visível)
-2. Nome da conversa aberta ("Ana & Bruno") como título de seção, e abaixo dele:
+2. Nome da conversa aberta ("Julieta & Romeu") como título de seção, e abaixo dele:
    - **Dashboard**
    - **Conversa** (visualizador)
    - **Configurações**
@@ -82,10 +82,10 @@ continuam valendo.
   - botão **Cancelar**.
   Importações reais levam de menos de 1 s a alguns segundos; a fase de mídia pode demorar mais.
 - **Erros** (mostrar em destaque, com texto do backend):
-  - "Conversas em grupo não são suportadas (autores encontrados: Ana, Bruno, Carla)"
+  - "Conversas em grupo não são suportadas (autores encontrados: Julieta, Romeu, Carla)"
   - "Nenhuma linha no formato de export do WhatsApp foi reconhecida"
   - "Importação cancelada."
-- **Lista de conversas importadas**: cada item mostra os nomes ("Ana & Bruno"), a quantidade de
+- **Lista de conversas importadas**: cada item mostra os nomes ("Julieta & Romeu"), a quantidade de
   mensagens, o período, a plataforma (Android/iOS), o modo (com/sem mídia) e, se houver, "N linhas não
   reconhecidas". Ação **Remover** (com confirmação). Estado vazio: instruções de como exportar no
   WhatsApp ("abra a conversa → ⋮ → Mais → Exportar conversa").
@@ -95,13 +95,13 @@ continuam valendo.
 É a tela mais importante e a que vai para o portfólio. Recebe um único objeto `Stats` (seção 5).
 Blocos atuais, na ordem, que podem ser reorganizados:
 
-1. **Cabeçalho:** "Ana & Bruno", período ("01/01/2023 a 30/12/2027"), plataforma e selo "Com mídia"/"Sem mídia".
+1. **Cabeçalho:** "Julieta & Romeu", período ("01/01/2023 a 30/12/2027"), plataforma e selo "Com mídia"/"Sem mídia".
 2. **Números principais** (4 cards):
    - Mensagens: `188.663`, com a nota "1.788 conversas (sessões)";
    - Palavras: `485.393`;
    - Palavras por mensagem: `2,7`, com a nota "média nas mensagens com texto";
    - Dias conversando: `1.644`, com a nota "de 1.825 dias no período (90,1%)".
-3. **Quem manda mais mensagens:** frase ("Ana enviou 51% das mensagens"), barra de proporção entre as
+3. **Quem manda mais mensagens:** frase ("Julieta enviou 51% das mensagens"), barra de proporção entre as
    duas pessoas e tabela por pessoa (mensagens, palavras, palavras/msg).
 4. **Mensagem mais longa:** autor, data e hora, palavras e caracteres, início do texto e o link
    **Abrir na conversa**.
@@ -123,24 +123,24 @@ Blocos atuais, na ordem, que podem ser reorganizados:
    (fonte monoespaçada, até 25 blocos; é um recurso "compartilhável" e merece destaque visual).
 7. **Horário mais ativo:** histograma de 24 barras (alternância "Por pessoa" / "Juntos"),
    "Pico às 23h", e uma opção "Ver como tabela".
-8. **Tempo de resposta:** frase "Ana responde mais rápido (mediana de 1min 16s)"; tabela por pessoa
+8. **Tempo de resposta:** frase "Julieta responde mais rápido (mediana de 1min 16s)"; tabela por pessoa
    com **mediana**, **média** e número de respostas; distribuição em faixas por pessoa
    (`< 1 min`, `1–5 min`, `5–30 min`, `30 min–6h`, em %); nota explicando que média muito acima da
    mediana indica respostas lentas pontuais.
-9. **Palavras mais usadas** e **Emojis mais usados:** top 5 com alternância Geral / Ana / Bruno,
+9. **Palavras mais usadas** e **Emojis mais usados:** top 5 com alternância Geral / Julieta / Romeu,
    cada item com posição, termo, barra proporcional e contagem.
 10. **Palavras de cada pessoa** (um card por pessoa, duas listas cada):
-    - "Só Ana usa": palavras que a outra pessoa nunca usou, com a contagem ("aff 4.572×");
-    - "Ana usa muito mais": palavras que as duas usam, com a razão ("mano 12× mais").
+    - "Só Julieta usa": palavras que a outra pessoa nunca usou, com a contagem ("aff 4.572×");
+    - "Julieta usa muito mais": palavras que as duas usam, com a razão ("mano 12× mais").
       Tooltip com as contagens das duas pessoas.
 11. **Mídias enviadas** por pessoa. Com mídia (ou export do iOS): tabela por tipo (Figurinhas,
     Áudios, Fotos e vídeos, Documentos, Apagadas). Sem mídia do Android: só total + apagadas, com a
     nota "não dá para separar áudio, foto e figurinha".
 12. **Figurinhas mais usadas** *(requer mídia)*: top 5 com **miniatura da figurinha**
-    (PNG de até 128×128, geralmente com fundo transparente), contagem, alternância Geral / Ana / Bruno,
+    (PNG de até 128×128, geralmente com fundo transparente), contagem, alternância Geral / Julieta / Romeu,
     nota "4 versões do arquivo agrupadas" quando aplicável e o rodapé "40 figurinhas distintas".
-13. **Áudios** *(requer mídia)*: "Ana é quem mais fala em áudios" e, por pessoa,
-    "Ana enviou 1.425 áudios (18h 37min no total, média de 47s)" com uma barra comparando a duração total.
+13. **Áudios** *(requer mídia)*: "Julieta é quem mais fala em áudios" e, por pessoa,
+    "Julieta enviou 1.425 áudios (18h 37min no total, média de 47s)" com uma barra comparando a duração total.
 
 **Sem mídia:** os cards 12 e 13 aparecem **desabilitados**, com o selo "requer mídia" e a dica
 "Exporte a conversa com mídia (.zip) para ver…".
@@ -199,10 +199,10 @@ Os valores de exemplo vêm de uma conversa sintética de 5 anos.
 {
   id: "c1758850000000",
   summary: {
-    sourceName: "Conversa do WhatsApp com Bruno.zip",
+    sourceName: "Conversa do WhatsApp com Romeu.zip",
     hasMedia: true,
     platform: "android",         // ou "ios"
-    authors: ["Ana", "Bruno"],   // índice 0 = pessoa 1, índice 1 = pessoa 2
+    authors: ["Julieta", "Romeu"],   // índice 0 = pessoa 1, índice 1 = pessoa 2
     messageCount: 194949,
     firstTs: 1672563600, lastTs: 1830124800,  // segundos; exibir em UTC (é o horário local do export)
     sessionCount: 1802,
@@ -217,7 +217,7 @@ Os valores de exemplo vêm de uma conversa sintética de 5 anos.
 
 ```ts
 {
-  authors: ["Ana", "Bruno"],
+  authors: ["Julieta", "Romeu"],
   hasMedia: true,
   totals: { messages: 188663, words: 485393, textMessages: 170000, avgWordsPerMessage: 2.7,
             stickers: 2837, audios: 2900, images: 5918, videos: 0, docs: 0, mediaHidden: 0, deleted: 975 },
@@ -263,7 +263,7 @@ Os valores de exemplo vêm de uma conversa sintética de 5 anos.
 ### Mensagem (visualizador)
 
 ```ts
-{ id: 173, ts: 1672628700, author: "Ana" /* null = sistema */,
+{ id: 173, ts: 1672628700, author: "Julieta" /* null = sistema */,
   kind: "text" | "sticker" | "audio" | "image" | "video" | "doc" | "deleted" | "system" | "media_hidden",
   text: "olha isso" /* ou null */, mediaFile: "STK-….webp" /* ou null */, sessionId: 12 }
 ```

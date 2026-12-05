@@ -310,7 +310,7 @@ impl<'a> Conversation<'a> {
         })
     }
 
-    /// Resolve um nome dito pelo usuário ("bruno", "Bruno Silva", "Ana") para o índice do autor.
+    /// Resolve um nome dito pelo usuário ("romeu", "Romeu Montéquio", "Julieta") para o índice do autor.
     pub fn resolve_author(&self, name: &str) -> Result<usize, ToolError> {
         let wanted = fold(name.trim());
         let first = |s: &str| s.split_whitespace().next().unwrap_or_default().to_string();

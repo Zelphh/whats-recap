@@ -4,21 +4,21 @@ use std::cell::RefCell;
 use std::sync::atomic::AtomicBool;
 
 // Valores esperados, contados à mão:
-// - "amor": Ana 1, Bruno 3 ("amooor" conta); "te amo": Ana 2 em 2024, Bruno 1 em 2025.
-// - Madrugada (0h–5h): Ana 2, Bruno 1.
+// - "amor": Julieta 1, Romeu 3 ("amooor" conta); "te amo": Julieta 2 em 2024, Romeu 1 em 2025.
+// - Madrugada (0h–5h): Julieta 2, Romeu 1.
 // - Janeiro de 2024: 6 mensagens (o mês com mais); 2024 tem 10 meses vazios (fevereiro e abril–dezembro).
-// - Respostas (gap de 6h): Ana 60s, 600s, 240s (mediana 240s); Bruno 120s, 60s (mediana 90s).
+// - Respostas (gap de 6h): Julieta 60s, 600s, 240s (mediana 240s); Romeu 120s, 60s (mediana 90s).
 const CHAT: &str = "\
-01/01/2024 01:00 - Ana Souza: amor, você acordou?
-01/01/2024 01:02 - Bruno: acordei amor
-01/01/2024 01:03 - Ana Souza: te amo
-01/01/2024 14:00 - Bruno: amooor vamos almoçar em Floripa?
-01/01/2024 14:10 - Ana Souza: bora
-02/01/2024 23:00 - Bruno: boa noite amor
-15/03/2024 10:00 - Ana Souza: saudade da viagem
-15/03/2024 10:01 - Bruno: <Mídia oculta>
-15/03/2024 10:05 - Ana Souza: te amo muito
-10/02/2025 09:00 - Bruno: te amo
+01/01/2024 01:00 - Julieta Capuleto: amor, você acordou?
+01/01/2024 01:02 - Romeu: acordei amor
+01/01/2024 01:03 - Julieta Capuleto: te amo
+01/01/2024 14:00 - Romeu: amooor vamos almoçar em Floripa?
+01/01/2024 14:10 - Julieta Capuleto: bora
+02/01/2024 23:00 - Romeu: boa noite amor
+15/03/2024 10:00 - Julieta Capuleto: saudade da viagem
+15/03/2024 10:01 - Romeu: <Mídia oculta>
+15/03/2024 10:05 - Julieta Capuleto: te amo muito
+10/02/2025 09:00 - Romeu: te amo
 ";
 
 fn with_db(f: impl FnOnce(&Db)) {
@@ -141,7 +141,7 @@ fn tools_directly() {
         let r = c
             .execute(&ToolCall::FirstOccurrence {
                 word: "te amo".into(),
-                author: Some("bruno".into()),
+                author: Some("romeu".into()),
             })
             .unwrap();
         let ToolResult::FirstOccurrence { message: Some(m), .. } = r else {
@@ -183,14 +183,14 @@ fn list_messages() {
             |f: &ListFilter, limit| -> Vec<i64> { c.list_messages(f, limit).unwrap().iter().map(|m| m.id).collect() };
         assert_eq!(ids(&night, 2), [1, 2]);
         let te_amo = ListFilter {
-            author: Some("ana".into()),
+            author: Some("julieta".into()),
             word: Some("te amo".into()),
             ..Default::default()
         };
         assert_eq!(ids(&te_amo, 100), [3, 9]);
         // A mídia oculta entra na lista (não tem texto, mas é mensagem).
         let day = ListFilter {
-            author: Some("Bruno".into()),
+            author: Some("Romeu".into()),
             from: NaiveDate::from_ymd_opt(2024, 3, 15),
             to: NaiveDate::from_ymd_opt(2024, 3, 15),
             ..Default::default()
@@ -204,11 +204,14 @@ fn list_messages() {
             Err(ToolError::InvalidHour(25))
         ));
 
-        let a = ask_ok(db, "quais foram as mensagens da Ana de madrugada?");
-        assert_eq!(a.text, "Ana Souza mandou 2 mensagens da meia-noite às 6h.");
+        let a = ask_ok(db, "quais foram as mensagens da Julieta de madrugada?");
+        assert_eq!(a.text, "Julieta Capuleto mandou 2 mensagens da meia-noite às 6h.");
         assert_eq!(a.citations.iter().map(|m| m.id).collect::<Vec<_>>(), [1, 3]);
         let a = ask_ok(db, "quais foram as mensagens entre 23h e 2h?");
-        assert_eq!(a.text, "Foram 4 mensagens das 23h às 2h (Ana Souza: 2 · Bruno: 2).");
+        assert_eq!(
+            a.text,
+            "Foram 4 mensagens das 23h às 2h (Julieta Capuleto: 2 · Romeu: 2)."
+        );
         let a = ask_ok(db, "mostra as mensagens com 'amor' de 2025");
         assert_eq!(a.text, "Não encontrei mensagens com “amor” em 2025.");
     });
@@ -221,13 +224,17 @@ fn who_asks() {
         let a = ask_ok(db, "quantas vezes ela falou 'amor'?");
         assert_eq!(a.tool.unwrap().author(), None);
 
-        set_me(db, Some("Bruno")).unwrap();
-        assert_eq!(me(db).unwrap().as_deref(), Some("Bruno"));
+        set_me(db, Some("Romeu")).unwrap();
+        assert_eq!(me(db).unwrap().as_deref(), Some("Romeu"));
         let a = ask_ok(db, "quantas vezes ela falou 'amor'?");
-        assert_eq!(a.tool.unwrap().author(), Some("Ana Souza"));
-        assert!(a.text.starts_with("Ana Souza escreveu “amor” 1 vez"), "{}", a.text);
+        assert_eq!(a.tool.unwrap().author(), Some("Julieta Capuleto"));
+        assert!(
+            a.text.starts_with("Julieta Capuleto escreveu “amor” 1 vez"),
+            "{}",
+            a.text
+        );
         let a = ask_ok(db, "quantas vezes eu falei 'amor'?");
-        assert_eq!(a.tool.unwrap().author(), Some("Bruno"));
+        assert_eq!(a.tool.unwrap().author(), Some("Romeu"));
 
         assert!(matches!(
             set_me(db, Some("Carla")),
@@ -241,24 +248,27 @@ fn who_asks() {
 #[test]
 fn questions_end_to_end() {
     with_db(|db| {
-        let a = ask_ok(db, "Quantas vezes o Bruno falou 'amor'?");
-        assert_eq!(a.text, "Bruno escreveu “amor” 3 vezes, em 3 mensagens.");
+        let a = ask_ok(db, "Quantas vezes o Romeu falou 'amor'?");
+        assert_eq!(a.text, "Romeu escreveu “amor” 3 vezes, em 3 mensagens.");
         assert_eq!(a.citations.len(), 3);
         assert_eq!(a.interpreted_by, Some(Interpreter::Heuristic));
 
-        let a = ask_ok(db, "quantas vezes a Ana disse te amo em 2024?");
-        assert_eq!(a.text, "Ana Souza escreveu “te amo” 2 vezes em 2024, em 2 mensagens.");
+        let a = ask_ok(db, "quantas vezes a Julieta disse te amo em 2024?");
+        assert_eq!(
+            a.text,
+            "Julieta Capuleto escreveu “te amo” 2 vezes em 2024, em 2 mensagens."
+        );
 
         let a = ask_ok(db, "quem fala mais 'amor'?");
         assert_eq!(
             a.text,
-            "“amor” aparece 4 vezes (Ana Souza: 1 · Bruno: 3). Bruno usa mais."
+            "“amor” aparece 4 vezes (Julieta Capuleto: 1 · Romeu: 3). Romeu usa mais."
         );
 
         let a = ask_ok(db, "Quem manda mais mensagem de madrugada?");
         assert_eq!(
             a.text,
-            "De madrugada (0h–5h), Ana Souza manda mais mensagens: 2 contra 1 de Bruno."
+            "De madrugada (0h–5h), Julieta Capuleto manda mais mensagens: 2 contra 1 de Romeu."
         );
 
         let a = ask_ok(db, "Qual mês teve mais mensagens?");
@@ -275,31 +285,34 @@ fn questions_end_to_end() {
         let a = ask_ok(db, "Quem responde mais rápido?");
         assert_eq!(
             a.text,
-            "Bruno responde mais rápido: mediana de 1min 30s, contra 4min de Ana Souza. (Médias: 1min 30s e 5min.)"
+            "Romeu responde mais rápido: mediana de 1min 30s, contra 4min de Julieta Capuleto. (Médias: 1min 30s e 5min.)"
         );
 
-        let a = ask_ok(db, "quanto tempo a Ana demora para responder?");
+        let a = ask_ok(db, "quanto tempo a Julieta demora para responder?");
         assert_eq!(
             a.text,
-            "Ana Souza leva em média 5min para responder (mediana de 4min, em 3 respostas)."
+            "Julieta Capuleto leva em média 5min para responder (mediana de 4min, em 3 respostas)."
         );
 
         let a = ask_ok(db, "Quando foi a primeira vez que alguém disse \"te amo\"?");
         assert_eq!(
             a.text,
-            "A primeira vez foi em 01/01/2024 às 01:03, por Ana Souza: “te amo”"
+            "A primeira vez foi em 01/01/2024 às 01:03, por Julieta Capuleto: “te amo”"
         );
         assert_eq!(a.citations[0].id, 3);
 
-        let a = ask_ok(db, "que horas o Bruno mais manda mensagem?");
+        let a = ask_ok(db, "que horas o Romeu mais manda mensagem?");
         assert!(
-            a.text.starts_with("O horário com mais mensagens de Bruno é das "),
+            a.text.starts_with("O horário com mais mensagens de Romeu é das "),
             "{}",
             a.text
         );
 
         let a = ask_ok(db, "quantas mensagens foram em março de 2024?");
-        assert_eq!(a.text, "Foram 3 mensagens em março de 2024 (Ana Souza: 2 · Bruno: 1).");
+        assert_eq!(
+            a.text,
+            "Foram 3 mensagens em março de 2024 (Julieta Capuleto: 2 · Romeu: 1)."
+        );
     });
 }
 
@@ -327,9 +340,9 @@ fn other_routes() {
 
 #[test]
 fn examples_use_names() {
-    let ex = examples(&["Ana Souza".into(), "Bruno".into()]);
-    assert_eq!(ex[0], "Quantas vezes Bruno falou \"amor\"?");
-    assert!(ex[4].contains("Ana disse"));
+    let ex = examples(&["Julieta Capuleto".into(), "Romeu".into()]);
+    assert_eq!(ex[0], "Quantas vezes Romeu falou \"amor\"?");
+    assert!(ex[4].contains("Julieta disse"));
 }
 
 /// LLM de respostas fixas: uma para o roteador e outra para a escolha de ferramenta.
@@ -389,10 +402,10 @@ fn llm_answers_what_the_rules_do_not_understand() {
         let (system, user, schema) = &calls[1];
         assert_eq!(user, "e aí, a gente conversa muito?");
         assert!(
-            system.contains("entre Ana Souza e Bruno (de 2024-01-01 a 2025-02-10)"),
+            system.contains("entre Julieta Capuleto e Romeu (de 2024-01-01 a 2025-02-10)"),
             "{system}"
         );
-        assert_eq!(schema, &llm::tool_schema(&["Ana Souza".into(), "Bruno".into()]));
+        assert_eq!(schema, &llm::tool_schema(&["Julieta Capuleto".into(), "Romeu".into()]));
     });
 }
 
@@ -442,7 +455,7 @@ fn forgotten_relative_period_is_filled_in() {
 fn rules_come_before_the_llm() {
     with_db(|db| {
         let fake = FakeLlm::new("global", json!({}));
-        let a = ask(db, "Quantas vezes o Bruno falou 'amor'?", Some(&fake)).unwrap();
+        let a = ask(db, "Quantas vezes o Romeu falou 'amor'?", Some(&fake)).unwrap();
         assert_eq!(a.interpreted_by, Some(Interpreter::Heuristic));
         assert!(fake.calls.borrow().is_empty());
     });

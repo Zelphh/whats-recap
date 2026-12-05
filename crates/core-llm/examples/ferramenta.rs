@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 // Conversa fictícia (a mesma do dataset do evals).
-const AUTHORS: [&str; 2] = ["Ana Souza", "Bruno"];
+const AUTHORS: [&str; 2] = ["Julieta Capuleto", "Romeu"];
 const FIRST: &str = "2021-03-14";
 const LAST: &str = "2026-02-27";
 

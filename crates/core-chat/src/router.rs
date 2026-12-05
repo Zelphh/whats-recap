@@ -117,14 +117,14 @@ mod tests {
     #[test]
     fn routes() {
         for q in [
-            "Quantas vezes o Bruno falou 'amor'?",
+            "Quantas vezes o Romeu falou 'amor'?",
             "quem manda mais mensagem de madrugada?",
             "Qual mês teve mais mensagens?",
             "quando foi a primeira vez que ele disse te amo?",
             "Quem responde mais rápido?",
             "que horas a gente mais conversa?",
             "quais foram as mensagens dela das 7h às 8h?",
-            "me mostra as mensagens do Bruno de madrugada",
+            "me mostra as mensagens do Romeu de madrugada",
             "o que a gente mandou entre 22h e 2h?",
             "me mostra o que ela escreveu de madrugada",
             "mostra o que a Ana mandou no natal do ano passado",

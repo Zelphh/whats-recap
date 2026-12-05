@@ -185,7 +185,7 @@ function hoursLabel(from?: number, to?: number) {
   return `das ${from}h às ${(from === to ? from + 1 : to) % 24}h`;
 }
 
-/** Título do painel com a lista completa: "Ana · das 7h às 8h · “amor”". */
+/** Título do painel com a lista completa: "Julieta · das 7h às 8h · “amor”". */
 function listingLabel(f: ListFilter) {
   const parts = [
     f.author,
