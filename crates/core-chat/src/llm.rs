@@ -198,7 +198,7 @@ mod tests {
 
     #[test]
     fn schema_covers_every_tool_and_parses_model_output() {
-        let s = tool_schema(&["Ana".into(), "Bruno".into()]);
+        let s = tool_schema(&["Julieta".into(), "Romeu".into()]);
         let names: Vec<&str> = s["oneOf"]
             .as_array()
             .unwrap()
@@ -219,26 +219,26 @@ mod tests {
         );
         assert_eq!(
             s["oneOf"][0]["properties"]["args"]["properties"]["author"]["enum"][1],
-            "Bruno"
+            "Romeu"
         );
 
         // Saídas no formato do schema desserializam para ToolCall.
-        let out = r#"{"tool":"count_word","args":{"word":"amor","author":"Bruno","from":"2024-01-01"}}"#;
+        let out = r#"{"tool":"count_word","args":{"word":"amor","author":"Romeu","from":"2024-01-01"}}"#;
         let call: ToolCall = serde_json::from_str(out).unwrap();
         assert_eq!(call.name(), "count_word");
-        assert_eq!(call.author(), Some("Bruno"));
+        assert_eq!(call.author(), Some("Romeu"));
         let out = r#"{"tool":"messages_by_period","args":{"granularity":"weekday"}}"#;
         assert!(serde_json::from_str::<ToolCall>(out).is_ok());
-        let out = r#"{"tool":"list_messages","args":{"author":"Ana","hour_from":7,"hour_to":8}}"#;
+        let out = r#"{"tool":"list_messages","args":{"author":"Julieta","hour_from":7,"hour_to":8}}"#;
         let call: ToolCall = serde_json::from_str(out).unwrap();
-        assert_eq!((call.name(), call.author()), ("list_messages", Some("Ana")));
+        assert_eq!((call.name(), call.author()), ("list_messages", Some("Julieta")));
         assert!(serde_json::from_str::<ToolCall>(r#"{"tool":"drop_table","args":{}}"#).is_err());
     }
 
     #[test]
     fn tool_schema_puts_tool_before_args() {
         // O texto enviado ao llama-server, não o Value: é a ordem serializada que vira gramática.
-        let s = serde_json::to_string(&tool_schema(&["Ana".into(), "Bruno".into()])).unwrap();
+        let s = serde_json::to_string(&tool_schema(&["Julieta".into(), "Romeu".into()])).unwrap();
         let branches = s.matches(r#""properties":{"tool":"#).count();
         assert_eq!(branches, 7, "\"tool\" tem de vir antes de \"args\" em cada ramo: {s}");
     }
@@ -246,7 +246,7 @@ mod tests {
     #[test]
     fn relative_dates_are_computed() {
         let p = tool_selection_prompt(
-            &["Ana".into(), "Bruno".into()],
+            &["Julieta".into(), "Romeu".into()],
             None,
             "2021-03-14",
             "2026-03-31",
@@ -260,7 +260,7 @@ mod tests {
 
     #[test]
     fn prompt_knows_who_asks() {
-        let authors = ["Matheus".to_string(), "Ana".to_string()];
+        let authors = ["Matheus".to_string(), "Julieta".to_string()];
         // Sem quem pergunta: o texto medido no evals.
         let p = tool_selection_prompt(&authors, None, "2024-01-01", "2024-12-31", "2024-12-31");
         assert!(p.contains("Quem pergunta é uma das duas, mas você não sabe qual: \"eu\", \"me\" e \"mim\" nunca viram \"author\". Preencha"), "{p}");
@@ -270,7 +270,7 @@ mod tests {
         );
         let p = tool_selection_prompt(&authors, Some("Matheus"), "2024-01-01", "2024-12-31", "2024-12-31");
         assert!(p.contains("Quem pergunta é Matheus"), "{p}");
-        assert!(p.contains("\"dele\" são Ana. Preencha"), "{p}");
+        assert!(p.contains("\"dele\" são Julieta. Preencha"), "{p}");
         assert!(
             p.contains(r#"{"tool":"count_word","args":{"word":"oi","author":"Matheus"}}"#),
             "{p}"

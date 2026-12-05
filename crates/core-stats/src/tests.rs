@@ -50,7 +50,7 @@ impl Builder {
 }
 
 fn authors() -> Vec<String> {
-    vec!["Ana".into(), "Bruno".into()]
+    vec!["Julieta".into(), "Romeu".into()]
 }
 
 #[test]
@@ -113,10 +113,10 @@ fn simple_counts() {
 fn response_times_rules() {
     let mut b = Builder::new();
     b.text(ts(1, 10, 0, 0), 0, "a")
-        .text(ts(1, 10, 0, 30), 0, "a2") // bloco da Ana: conta a partir da última
-        .text(ts(1, 10, 1, 30), 1, "b") // Bruno: 60s
+        .text(ts(1, 10, 0, 30), 0, "a2") // bloco da Julieta: conta a partir da última
+        .text(ts(1, 10, 1, 30), 1, "b") // Romeu: 60s
         .push(ts(1, 10, 2, 0), Some(0), MessageKind::Deleted, None) // ignorada
-        .text(ts(1, 10, 11, 30), 0, "a3") // Ana: 600s
+        .text(ts(1, 10, 11, 30), 0, "a3") // Julieta: 600s
         .text(ts(1, 20, 0, 0), 1, "b2"); // nova sessão (> 6h): descartada
     let s = compute(&authors(), false, &b.msgs, &HashMap::new(), &StatsSettings::default());
     assert_eq!(s.response_times[1].count, 1);
@@ -139,15 +139,15 @@ fn exclusive_words() {
     }
     b.text(t, 1, "mano");
     let s = compute(&authors(), false, &b.msgs, &HashMap::new(), &StatsSettings::default());
-    let ana = &s.exclusive_words[0];
-    assert!(ana.only_you.is_empty());
-    let mano = ana.much_more.iter().find(|w| w.word == "mano").expect("mano");
+    let julieta = &s.exclusive_words[0];
+    assert!(julieta.only_you.is_empty());
+    let mano = julieta.much_more.iter().find(|w| w.word == "mano").expect("mano");
     assert_eq!((mano.count, mano.other_count), (60, 1));
     assert!(mano.ratio.unwrap() > 30.0);
-    let bruno = &s.exclusive_words[1];
-    assert_eq!(bruno.only_you[0].word, "demais");
+    let romeu = &s.exclusive_words[1];
+    assert_eq!(romeu.only_you[0].word, "demais");
     // "cara"/"legal" são usadas por ambos com a mesma frequência absoluta: não é "muito mais".
-    assert!(!bruno.much_more.iter().any(|w| w.word == "cara"));
+    assert!(!romeu.much_more.iter().any(|w| w.word == "cara"));
 }
 
 #[test]

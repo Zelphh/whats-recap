@@ -37,16 +37,16 @@ fn index_zip() {
     std::fs::create_dir_all(&dir).unwrap();
     let zip_path = dir.join("chat.zip");
     let chat = "\
-12/01/2023 14:30 - Ana: STK-20230112-WA0001.webp (arquivo anexado)
-12/01/2023 14:31 - Bruno: STK-20230112-WA0002.webp (arquivo anexado)
-12/01/2023 14:32 - Ana: PTT-20230112-WA0003.opus (arquivo anexado)
-12/01/2023 14:33 - Bruno: STK-20230112-WA0004.webp (arquivo anexado)
-12/01/2023 14:34 - Bruno: IMG-20230112-WA0005.jpg (arquivo anexado)
+12/01/2023 14:30 - Julieta: STK-20230112-WA0001.webp (arquivo anexado)
+12/01/2023 14:31 - Romeu: STK-20230112-WA0002.webp (arquivo anexado)
+12/01/2023 14:32 - Julieta: PTT-20230112-WA0003.opus (arquivo anexado)
+12/01/2023 14:33 - Romeu: STK-20230112-WA0004.webp (arquivo anexado)
+12/01/2023 14:34 - Romeu: IMG-20230112-WA0005.jpg (arquivo anexado)
 ";
     {
         let mut w = zip::ZipWriter::new(std::fs::File::create(&zip_path).unwrap());
         let o = zip::write::SimpleFileOptions::default();
-        w.start_file("Conversa do WhatsApp com Bruno.txt", o).unwrap();
+        w.start_file("Conversa do WhatsApp com Romeu.txt", o).unwrap();
         w.write_all(chat.as_bytes()).unwrap();
         for (name, bytes) in [
             ("STK-20230112-WA0001.webp", sticker_webp(1, 0)),

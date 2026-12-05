@@ -34,20 +34,20 @@ fn chooses_the_tool_with_the_real_model() {
     );
     let server = Server::start(&cfg).unwrap();
 
-    let authors = vec!["Ana Souza".to_string(), "Bruno".to_string()];
+    let authors = vec!["Julieta Capuleto".to_string(), "Romeu".to_string()];
     let system = llm::tool_selection_prompt(&authors, None, "2021-03-14", "2026-02-27", "2026-02-27");
     let out = server
         .client()
         .chat::<ToolCall>(
             &system,
-            "Quantas vezes o Bruno falou 'amor'?",
+            "Quantas vezes o Romeu falou 'amor'?",
             &llm::tool_schema(&authors),
             120,
         )
         .unwrap();
 
     assert_eq!(out.value.name(), "count_word");
-    assert_eq!(out.value.author(), Some("Bruno"));
+    assert_eq!(out.value.author(), Some("Romeu"));
     let (tool, args) = (out.content.find(r#""tool""#), out.content.find(r#""args""#));
     assert!(tool < args, "\"tool\" deve vir antes de \"args\": {}", out.content);
 }

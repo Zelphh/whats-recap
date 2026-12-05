@@ -1,5 +1,5 @@
 //! Interpretação heurística de perguntas quantitativas comuns, sem LLM: escolhe a ferramenta e
-//! os parâmetros para os formatos óbvios ("quantas vezes o Bruno falou 'amor'?"). O que não se
+//! os parâmetros para os formatos óbvios ("quantas vezes o Romeu falou 'amor'?"). O que não se
 //! encaixa retorna `None` e, com o LLM disponível, é interpretado por ele.
 
 use crate::router::fold;
@@ -237,7 +237,7 @@ pub fn target_word(original: &str, q: &str) -> Option<String> {
     (1..=3).contains(&n).then_some(w)
 }
 
-/// Primeiro nome do autor: a primeira parte com letras ou números ("💚 Ana" → "Ana").
+/// Primeiro nome do autor: a primeira parte com letras ou números ("💚 Julieta" → "Julieta").
 pub fn first_name(author: &str) -> &str {
     author
         .split_whitespace()
@@ -307,7 +307,7 @@ pub fn interpret(question: &str, authors: &[String]) -> Option<(ToolCall, Intent
     interpret_as(question, authors, default_me(authors))
 }
 
-/// Interpreta a pergunta. `authors` são os nomes da conversa (para reconhecer "o Bruno"); `me` é
+/// Interpreta a pergunta. `authors` são os nomes da conversa (para reconhecer "o Romeu"); `me` é
 /// quem pergunta, se conhecido (para "eu", "ela" e "ele").
 pub fn interpret_as(question: &str, authors: &[String], me: Option<&str>) -> Option<(ToolCall, Intent)> {
     let q = fold(question);
@@ -443,7 +443,7 @@ mod tests {
     use super::*;
 
     fn authors() -> Vec<String> {
-        vec!["Ana Souza".into(), "Bruno".into()]
+        vec!["Julieta Capuleto".into(), "Romeu".into()]
     }
 
     fn call(q: &str) -> ToolCall {
@@ -459,19 +459,19 @@ mod tests {
     #[test]
     fn count_word() {
         assert_eq!(
-            call("Quantas vezes o Bruno falou 'amor'?"),
+            call("Quantas vezes o Romeu falou 'amor'?"),
             ToolCall::CountWord {
                 word: "amor".into(),
-                author: Some("Bruno".into()),
+                author: Some("Romeu".into()),
                 from: None,
                 to: None
             }
         );
         assert_eq!(
-            call("quantas vezes a ana disse te amo pra ele em 2024?"),
+            call("quantas vezes a julieta disse te amo pra ele em 2024?"),
             ToolCall::CountWord {
                 word: "te amo".into(),
-                author: Some("Ana Souza".into()),
+                author: Some("Julieta Capuleto".into()),
                 from: d(2024, 1, 1),
                 to: d(2024, 12, 31)
             }
@@ -487,9 +487,9 @@ mod tests {
         );
         // O nome dentro da palavra procurada não vira filtro de autor.
         assert_eq!(
-            call("quantas vezes eu falei 'bruno'?"),
+            call("quantas vezes eu falei 'romeu'?"),
             ToolCall::CountWord {
-                word: "bruno".into(),
+                word: "romeu".into(),
                 author: None,
                 from: None,
                 to: None
@@ -509,10 +509,10 @@ mod tests {
     #[test]
     fn first_occurrence() {
         assert_eq!(
-            call("Quando foi a primeira vez que o Bruno disse te amo?"),
+            call("Quando foi a primeira vez que o Romeu disse te amo?"),
             ToolCall::FirstOccurrence {
                 word: "te amo".into(),
-                author: Some("Bruno".into())
+                author: Some("Romeu".into())
             }
         );
         assert!(
@@ -566,14 +566,16 @@ mod tests {
         assert_eq!(i, Intent::TopPeriod { most: false });
 
         assert_eq!(
-            interpret("que horas a Ana mais manda mensagem?", &authors()).unwrap().1,
+            interpret("que horas a Julieta mais manda mensagem?", &authors())
+                .unwrap()
+                .1,
             Intent::PeakHour
         );
-        let (c, i) = interpret("quantas mensagens o Bruno mandou entre 2022 e 2023?", &authors()).unwrap();
+        let (c, i) = interpret("quantas mensagens o Romeu mandou entre 2022 e 2023?", &authors()).unwrap();
         assert_eq!(
             c,
             ToolCall::MessagesByHour {
-                author: Some("Bruno".into()),
+                author: Some("Romeu".into()),
                 from: d(2022, 1, 1),
                 to: d(2023, 12, 31)
             }
@@ -593,11 +595,11 @@ mod tests {
             }
         );
         assert_eq!(i, Intent::ResponseTime { compare: true });
-        let (c, i) = interpret("quanto tempo o Bruno demora pra responder?", &authors()).unwrap();
+        let (c, i) = interpret("quanto tempo o Romeu demora pra responder?", &authors()).unwrap();
         assert_eq!(
             c,
             ToolCall::ResponseTime {
-                author: Some("Bruno".into()),
+                author: Some("Romeu".into()),
                 from: None,
                 to: None
             }
@@ -618,7 +620,7 @@ mod tests {
                 to: None
             }
         );
-        assert_eq!(first_name("💚 Ana Souza"), "Ana");
+        assert_eq!(first_name("💚 Julieta Capuleto"), "Julieta");
         let (c, _) = interpret("a gente conversa mais de semana ou no fim de semana?", &authors).unwrap();
         assert!(matches!(
             c,
@@ -685,9 +687,9 @@ mod tests {
             other => panic!("{q}: {other:?}"),
         };
         assert_eq!(
-            list("quais foram as mensagens do Bruno das 7h às 8h?", &authors()),
+            list("quais foram as mensagens do Romeu das 7h às 8h?", &authors()),
             ListFilter {
-                author: Some("Bruno".into()),
+                author: Some("Romeu".into()),
                 hour_from: Some(7),
                 hour_to: Some(8),
                 ..Default::default()
@@ -723,15 +725,15 @@ mod tests {
             (f.author.as_deref(), f.hour_from, f.hour_to),
             (Some(voce[1].as_str()), Some(0), Some(6))
         );
-        let f = list("o que o Bruno mandou às 3h da manhã?", &authors());
+        let f = list("o que o Romeu mandou às 3h da manhã?", &authors());
         assert_eq!(
             (f.author.as_deref(), f.hour_from, f.hour_to),
-            (Some("Bruno"), Some(3), Some(3))
+            (Some("Romeu"), Some(3), Some(3))
         );
-        let f = list("quantas mensagens a Ana mandou entre 22h e 2h?", &authors());
+        let f = list("quantas mensagens a Julieta mandou entre 22h e 2h?", &authors());
         assert_eq!(
             (f.author.as_deref(), f.hour_from, f.hour_to),
-            (Some("Ana Souza"), Some(22), Some(2))
+            (Some("Julieta Capuleto"), Some(22), Some(2))
         );
         let f = list("quais foram as mensagens do dia 15/03/2024?", &authors());
         assert_eq!((f.from, f.to), (d(2024, 3, 15), d(2024, 3, 15)));
@@ -739,7 +741,7 @@ mod tests {
         assert_eq!((f.from, f.author.as_deref()), (d(2025, 2, 2), Some(voce[1].as_str())));
         // Sem horário, "quantas mensagens" continua com `messages_by_hour`.
         assert!(matches!(
-            call("quantas mensagens o Bruno mandou de manhã?"),
+            call("quantas mensagens o Romeu mandou de manhã?"),
             ToolCall::MessagesByHour { .. }
         ));
     }

@@ -26,7 +26,7 @@ const FILE_KIND: Partial<Record<MessageKind, [string, keyof typeof ICONS]>> = {
 /** Lista completa de uma resposta do chat (`list_messages`) para o painel de resultados. */
 export interface Listing {
   filter: ListFilter;
-  /** Título do painel, ex.: "Ana · das 7h às 8h". */
+  /** Título do painel, ex.: "Julieta · das 7h às 8h". */
   label: string;
 }
 

@@ -43,7 +43,7 @@ compila o app e passa em `cargo test --workspace`.
       regras de autor ("eu" nunca é autor; comparações sem autor), granularidades descritas, mídia e
       categorias → `none`, quatro exemplos. B (50 itens, 10 novos) foi de 72,7% para 93,2% no Qwen 9B;
       p50 de 1,08 s para 0,62 s (os exemplos ensinam a omitir datas redundantes). Restam t04 ("eu
-      falei 'bruno'" vira autor Ana), t26 ("ela demora" sem autor) e t28 (`week`; resolvido pelas
+      falei 'romeu'" vira autor Julieta), t26 ("ela demora" sem autor) e t28 (`week`; resolvido pelas
       regras fixas)
 - [ ] **Flash attention por modelo.** No Vulkan/Windows, `-fa on` deixa os Qwen 2–2,5× mais lentos
       no `llama-server` (modo completo 5,7 h → 2,4 h no 4B); o Gemma é o contrário (geração cai de
